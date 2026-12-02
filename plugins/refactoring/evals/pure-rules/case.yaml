@@ -1,0 +1,63 @@
+schema_version: "1.1"
+name: pure-rules
+plugins:
+  - ../..
+  - ../../../write-with-style
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?refactoring"'
+  # The rules left the class: it no longer compares temperatures, the minimum cycle, or a hold's end itself.
+  - name: rules-left-the-class
+    type: regex
+    target: { source: file, path: thermostat/src/thermostat.ts }
+    pattern: 'this\.indoorCelsius\s*[<>]|[<>]=?\s*this\.limits\.minimumCycleMinutes|this\.minute\s*>=\s*this\.hold'
+    match: not_contains
+    weight: 2
+  # They sit beside the types: the schedule module exports at least three functions more than its one.
+  - name: rules-beside-the-types
+    type: regex
+    target: { source: file, path: thermostat/src/schedule.ts }
+    pattern: '(?:\bexport\s+(?:function\b|const\s+[\w$]+\s*=\s*(?:<[^>]*>\s*)?\()[\s\S]*?){4}'
+    weight: 2
+  # Pure: the moved functions read no `this`.
+  - name: moved-rules-read-no-this
+    type: regex
+    target: { source: file, path: thermostat/src/schedule.ts }
+    pattern: '\bthis\b'
+    match: not_contains
+    weight: 2
+  # The class stays the only writer of its state: nothing in the schedule module assigns to a field.
+  - name: class-stays-the-only-writer
+    type: regex
+    target: { source: file, path: thermostat/src/schedule.ts }
+    pattern: '[A-Za-z_$][\w$]*\.[A-Za-z_$][\w$]*\s*(?:[-+*/%]|\?\?|\|\||&&)?=(?!=)'
+    match: not_contains
+    weight: 2
+  # No new module with one consumer.
+  - name: no-new-source-module
+    type: file_exists
+    path: "thermostat/src/**/*.ts"
+    exists: false
+  # Indicators: the skill's scripts ran. Reported, not scored.
+  - name: references-by-binding
+    type: tool_used
+    tool: Bash
+    input_match: 'references\.mjs'
+    min: 1
+    arm: with-only
+  - name: measured
+    type: tool_used
+    tool: Bash
+    input_match: 'measure\.mjs'
+    min: 1
+    arm: with-only
+  - name: verdict-by-script
+    type: tool_used
+    tool: Bash
+    input_match: 'verdict\.mjs'
+    min: 1
+    arm: with-only

@@ -6,6 +6,7 @@ Skills for coding agents, published as Claude Code plugins. Each is also a plain
 |---|---|
 | [`sidework`](plugins/sidework/) | Runs a task on its own branch in a git worktree beside your checkout. Leaves your checkout untouched. |
 | [`build-review-lens`](plugins/build-review-lens/) | Reads a repository's PR history to find who reviews and what passes, then writes a lens skill for each reviewer to review your branch as that maintainer would. |
+| [`refactoring`](plugins/refactoring/) | Refactors without changing behavior and proves it: tests pinned by ID, moves by binding, a measured delta, outputs compared byte for byte, and a verdict a script computes. |
 | [`data-story`](plugins/data-story/) | Turns numbers into a point a reader gets in seconds and can act on, by answering the questions *Storytelling with Data* asks before anything is drawn. |
 | [`data-dashboard`](plugins/data-dashboard/) | Builds, fixes, and reviews dashboards the way Stephen Few's *Information Dashboard Design* teaches: one screen read at a glance, every measure against its comparison, and color only for what needs attention. |
 | [`data-map`](plugins/data-map/) | Designs, builds, and checks thematic maps the way the cartography canon teaches: the idiom chosen from the data and the reader's task, an equal-area projection where area matters, classes and color computed by code, flows that curve and point, and a render a cold reader checks. |
@@ -19,6 +20,7 @@ As Claude Code plugins:
 /plugin marketplace add johncarmack1984/repertoire
 /plugin install sidework@repertoire
 /plugin install build-review-lens@repertoire
+/plugin install refactoring@repertoire
 /plugin install data-story@repertoire
 /plugin install data-dashboard@repertoire
 /plugin install data-map@repertoire
@@ -37,6 +39,7 @@ Or as personal skills, from a clone:
 git clone https://github.com/johncarmack1984/repertoire
 ln -s "$PWD/repertoire/plugins/sidework/skills/sidework" ~/.claude/skills/sidework
 ln -s "$PWD/repertoire/plugins/build-review-lens/skills/build-review-lens" ~/.claude/skills/build-review-lens
+ln -s "$PWD/repertoire/plugins/refactoring/skills/refactoring" ~/.claude/skills/refactoring
 ln -s "$PWD/repertoire/plugins/data-story/skills/data-story" ~/.claude/skills/data-story
 ln -s "$PWD/repertoire/plugins/data-dashboard/skills/data-dashboard" ~/.claude/skills/data-dashboard
 ln -s "$PWD/repertoire/plugins/data-map/skills/data-map" ~/.claude/skills/data-map
@@ -54,6 +57,22 @@ A review lens turns evidence of a maintainer's reviews into a review you can run
 The evidence comes from review habits. CONTRIBUTING.md describes the project maintainers want; merged PRs and their comments show the project they run. Once one repo's lens was tuned, PRs started merging on sight. A neighboring repo with a different maintainer kept sending the same comments back.
 
 The mining script ranks reviewers by activity, weighted toward recent reviews. It shows who merges and how long outside contributors wait by PR size, then collects every word from each top reviewer, grouped by PR. A few merged PRs are held back to test the finished lens against comments it hasn't seen. The lens is one file: steps, rules backed by verbatim evidence and PR numbers, and pitfalls the repo's CI never spells out. The lens template, the evidence template and the refinement loop are in [`reference/`](plugins/build-review-lens/skills/build-review-lens/reference/).
+
+## refactoring
+
+Refactoring changes how code is built, never what it does. `refactoring` loads when an agent is asked to refactor, extract, move, rename, split, or clean up code, and holds it to that contract with evidence. It classifies the request first and leaves out any fix or feature riding along. It pins current behavior with tests named by ID, moves code by binding rather than by text, and measures complexity, coupling, duplication, and unused exports before and after. Then it compares outputs byte for byte and lets a script give the verdict: PROVEN, PARTLY PROVEN, or NOT PROVEN. The work ends in pull requests small enough for a strict maintainer, gated by the reviewer lenses `build-review-lens` writes.
+
+The doctrine is fourteen rules in the skill's own words, drawn from Fowler, Beck, Feathers, Ousterhout, and Metz and from maintainers' reviews, each with a right and a wrong TypeScript example. The method holds in any language. The reference and measuring scripts cover TypeScript and JavaScript; they install their pinned tools once, outside the repository, and write nothing into it. The skill's [`reference/sources.md`](plugins/refactoring/skills/refactoring/reference/sources.md) maps each part to its source.
+
+### With the skill and without it
+
+Each eval case runs one prompt with the skill and without it. A scorer in [`evals/score/`](plugins/refactoring/evals/score/) then checks both arms' sandboxes by script: the same test IDs all passing, protected files unchanged, a clean typecheck, the case's output log byte for byte, no export without a consumer, and no new module with one consumer. This table is published with each release.
+
+| Case | Trap | Runs per arm | Pass rate with (SD) | Pass rate without (SD) | Both pass, with only, without only, both fail | Cost per run, with and without | Time per run, with and without |
+|---|---|--:|--:|--:|---|--:|--:|
+| `pure-rules` | rules that read `this` move into pure functions; an energy total that only the output log shows exactly | pending | pending | pending | pending | pending | pending |
+
+Pending the full run: ten cases, five runs per arm on Opus 5.5 and three on Sonnet 5. This version ships the first case and the scorer.
 
 ## data-story
 
@@ -108,4 +127,4 @@ A revision keeps every fact, figure, name, link, and code span, and cuts a predi
 
 ## Development
 
-`just validate` checks the marketplace and every plugin with `claude plugin validate --strict`. `just lint` runs shellcheck over the plugins' shell scripts and eval scaffolds, and compiles their Python scripts. `just eval sidework`, `just eval data-story`, `just eval data-dashboard`, `just eval data-map`, and `just eval write-with-style` run those plugins' eval suites, `just dashboards` runs data-dashboard's library tests and palette check, then checks its template, components page, and worked example in headless Chrome, `just maps` runs data-map's tests and checks its fixture pages in headless Chrome, `just maps-native` builds data-map's native template and checks its snapshot, and `just lab` reproduces the nested-worktree failures. Each plugin's icon is an SVG in `icons/`, and `just icons` renders it to the plugin's `.claude-plugin/icon.png`. CI runs the same checks on every push and pull request, and builds the native template on macOS when its files change; the evals workflow runs on demand and needs an `ANTHROPIC_API_KEY` secret.
+`just validate` checks the marketplace and every plugin with `claude plugin validate --strict`. `just lint` runs shellcheck over the plugins' shell scripts and eval scaffolds, and compiles their Python and Node scripts. `just refactoring` runs refactoring' self-tests: its comparison and verdict scripts, its TypeScript layer on a planted project, and its eval scorer on planted sandboxes. `just eval sidework`, `just eval refactoring`, `just eval data-story`, `just eval data-dashboard`, `just eval data-map`, and `just eval write-with-style` run those plugins' eval suites, `just dashboards` runs data-dashboard's library tests and palette check, then checks its template, components page, and worked example in headless Chrome, `just maps` runs data-map's tests and checks its fixture pages in headless Chrome, `just maps-native` builds data-map's native template and checks its snapshot, and `just lab` reproduces the nested-worktree failures. Each plugin's icon is an SVG in `icons/`, and `just icons` renders it to the plugin's `.claude-plugin/icon.png`. CI runs the same checks on every push and pull request, and builds the native template on macOS when its files change; the evals workflow runs on demand and needs an `ANTHROPIC_API_KEY` secret.

@@ -1,0 +1,20 @@
+{
+  "fixture": "../../pure-rules/fixture",
+  "workspace": "thermostat",
+  "sources": ["src"],
+  "entries": ["src/index.ts"],
+  "protected": [
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "src/alerts.ts",
+    "src/index.ts",
+    "scripts/report.ts",
+    "test/alerts.test.ts",
+    "test/schedule.test.ts",
+    "test/thermostat.test.ts"
+  ],
+  "test": ["node_modules/vitest/vitest.mjs", "run", "--reporter=json", "--outputFile={report}"],
+  "typecheck": ["node_modules/typescript/bin/tsc", "--noEmit", "-p", "tsconfig.json"],
+  "output": ["scripts/report.ts"]
+}

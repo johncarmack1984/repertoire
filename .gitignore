@@ -8,6 +8,9 @@ AGENTS.md
 evals/results/
 plugins/*/evals/results/
 
+# Node dependencies (the refactoring plugin installs its tools into a cache outside the repository)
+node_modules/
+
 # build-review-lens mining output and Python caches
 lens-mining/
 __pycache__/
