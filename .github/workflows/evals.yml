@@ -12,6 +12,9 @@ on:
       model:
         description: Model for the agent under test (blank for the default)
         default: ""
+      max_cost_usd:
+        description: Stop starting new runs once this many dollars are spent (blank for no cap)
+        default: ""
 
 permissions:
   contents: read
@@ -48,9 +51,10 @@ jobs:
           PLUGIN: ${{ inputs.plugin }}
           RUNS: ${{ inputs.runs }}
           MODEL: ${{ inputs.model }}
+          MAX_COST_USD: ${{ inputs.max_cost_usd }}
         run: |
           claude plugin eval . --eval-dir "plugins/$PLUGIN/evals" --scaffold --trust-plugin --allow-tools Bash Edit Write \
-            --runs "$RUNS" ${MODEL:+--model "$MODEL"} --no-publish \
+            --runs "$RUNS" ${MODEL:+--model "$MODEL"} ${MAX_COST_USD:+--max-cost-usd "$MAX_COST_USD"} --no-publish \
             --json eval-results.json --report eval-report.html
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()

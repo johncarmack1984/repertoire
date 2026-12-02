@@ -1,6 +1,6 @@
 {
   "name": "repertoire",
-  "description": "Skills for coding agents: worktrees beside the checkout, reviewer lenses mined from a repo's own review history, data told so a reader gets the point and can act on it, dashboards read at a glance, thematic maps that make an honest argument about where, and prose written by Strunk's rules.",
+  "description": "Skills for coding agents: worktrees beside the checkout, reviewer lenses mined from a repo's own review history, refactors proven to keep behavior, data told so a reader gets the point and can act on it, dashboards read at a glance, thematic maps that make an honest argument about where, and prose written by Strunk's rules.",
   "owner": {
     "name": "John Carmack",
     "url": "https://github.com/johncarmack1984"
@@ -15,6 +15,11 @@
       "name": "build-review-lens",
       "source": "./plugins/build-review-lens",
       "description": "Mine a repository's review history into a reviewer lens skill that reviews your branch the way its maintainer will, before the PR opens."
+    },
+    {
+      "name": "refactoring",
+      "source": "./plugins/refactoring",
+      "description": "Refactor without changing behavior, and prove it: classify the request first, pin behavior with named tests, move code by binding rather than by text, measure the change, check outputs byte for byte, and cut pull requests a strict maintainer accepts. TypeScript and JavaScript first."
     },
     {
       "name": "data-story",

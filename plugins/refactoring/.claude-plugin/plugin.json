@@ -1,0 +1,24 @@
+{
+  "name": "refactoring",
+  "version": "0.1.0",
+  "description": "Refactor without changing behavior, and prove it: classify the request first, pin current behavior, move code by binding rather than by text, measure the change, check outputs stay identical, and cut the work into pull requests a strict maintainer accepts. TypeScript and JavaScript first.",
+  "author": {
+    "name": "John Carmack",
+    "url": "https://github.com/johncarmack1984"
+  },
+  "homepage": "https://github.com/johncarmack1984/repertoire/tree/main/plugins/refactoring",
+  "repository": "https://github.com/johncarmack1984/repertoire",
+  "license": "MIT",
+  "dependencies": [
+    "write-with-style@repertoire"
+  ],
+  "keywords": [
+    "refactoring",
+    "behavior-preserving",
+    "typescript",
+    "javascript",
+    "code-review",
+    "pull-requests",
+    "metrics"
+  ]
+}
